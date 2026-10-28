@@ -128,7 +128,7 @@ const catAnchor = properCatName.toLowerCase().replace(/[^a-z0-9]/g, '-');
     <iframe id="sg-frame" src={embedBase}></iframe>
   </div>
 
-  <script is:inline set:html={`window.themeConfig = ${JSON.stringify(themeConfig)}; window.embedBase = "${embedBase}";`}></script>
+  <script is:inline set:html={`window.themeConfig = ${JSON.stringify(themeConfig).replace(/</g, '\\u003c')}; window.embedBase = ${JSON.stringify(embedBase).replace(/</g, '\\u003c')};`}></script>
   <script is:inline>
     window.__stargazerDarkMode = window.themeConfig;
     const embedBase = window.embedBase;

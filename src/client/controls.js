@@ -38,6 +38,7 @@
     }
 
     window.addEventListener('message', function (e) {
+      if (e.origin !== window.location.origin) return;
       if (e.data && e.data.sgTheme) {
         applyThemeToDocument(e.data.sgTheme);
         localStorage.setItem('sg-theme', e.data.sgTheme);
@@ -95,7 +96,7 @@
   function sendToFrame(msg) {
     var frame = document.getElementById('sg-frame');
     if (frame && frame.contentWindow) {
-      frame.contentWindow.postMessage(msg, '*');
+      frame.contentWindow.postMessage(msg, window.location.origin);
     }
   }
 

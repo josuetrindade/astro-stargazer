@@ -31,6 +31,8 @@ try {
 const componentItems: Array<{ slug: string; name: string; filename: string; Component: any; props: any }> = [];
 let Layout: any = null;
 let cssLinks: string[] = [];
+let scriptLinks: string[] = [];
+let inlineStyles: string[] = [];
 
 for (const comp of catComps) {
   try {

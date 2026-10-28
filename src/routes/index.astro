@@ -2075,20 +2075,31 @@ const componentsJson = JSON.stringify(
 
                     const hiddenCatsSet = new Set(ov.global?.hiddenCats || []);
 
+                    const escHtml = (s) =>
+                        String(s ?? "")
+                            .replace(/&/g, "&amp;")
+                            .replace(/</g, "&lt;")
+                            .replace(/>/g, "&gt;")
+                            .replace(/"/g, "&quot;")
+                            .replace(/'/g, "&#39;");
+
                     let html = "";
                     Object.keys(cats)
                         .sort()
                         .forEach((catName) => {
                             const catChecked = !hiddenCatsSet.has(catName);
                             const catCheckedAttr = catChecked ? "checked" : "";
+                            const safeCat = escHtml(catName);
                             html += `<div class="sg-visibility-group">`;
-                            html += `<label class="sg-visibility-cat"><input type="checkbox" class="cat-toggle" value="${catName}" ${catCheckedAttr}> ${catName}</label>`;
+                            html += `<label class="sg-visibility-cat"><input type="checkbox" class="cat-toggle" value="${safeCat}" ${catCheckedAttr}> ${safeCat}</label>`;
                             html += `<div class="sg-visibility-items" style="${catChecked ? "" : "display:none;"}">`;
                             cats[catName].forEach((c) => {
                                 const checked = !hiddenSet.has(c.slug)
                                     ? "checked"
                                     : "";
-                                html += `<label class="sg-visibility-item"><input type="checkbox" class="comp-toggle" value="${c.slug}" ${checked}> ${c.name}</label>`;
+                                const safeSlug = escHtml(c.slug);
+                                const safeName = escHtml(c.name);
+                                html += `<label class="sg-visibility-item"><input type="checkbox" class="comp-toggle" value="${safeSlug}" ${checked}> ${safeName}</label>`;
                             });
                             html += `</div></div>`;
                         });

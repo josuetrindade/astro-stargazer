@@ -82,7 +82,14 @@ function generateWrapperSource(
     '',
     ...imports,
     '',
-    `const __props = ${propsStr};`,
+    `const __defaultProps = ${propsStr};`,
+    `const __overrideLayout = Astro.url.searchParams.get('overrideLayout') || '';`,
+    `const __overridePropsRaw = Astro.url.searchParams.get('overrideProps') || '';`,
+    `let __overrideProps: Record<string, any> = {};`,
+    `if (__overridePropsRaw) {`,
+    `  try { __overrideProps = JSON.parse(decodeURIComponent(__overridePropsRaw)); } catch { try { __overrideProps = JSON.parse(__overridePropsRaw); } catch {} }`,
+    `}`,
+    `const __props = { ...__defaultProps, ...__overrideProps };`,
     '---',
   ].join('\n');
 
@@ -91,11 +98,17 @@ function generateWrapperSource(
   let template: string;
   if (layoutImport) {
     template = [
-      '<Layout {...__props}>',
+      '{__overrideLayout === "none" ? (',
       '  <div data-sg-keep>',
       '    <Component {...__props} />',
       '  </div>',
-      '</Layout>',
+      ') : (',
+      '  <Layout {...__props}>',
+      '    <div data-sg-keep>',
+      '      <Component {...__props} />',
+      '    </div>',
+      '  </Layout>',
+      ')}',
     ].join('\n');
   } else {
     template = '<div data-sg-keep>\n  <Component {...__props} />\n</div>';
