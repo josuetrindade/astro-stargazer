@@ -7,6 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.0] - 2026-11-27
+
+### ⚠️ Breaking Changes
+- **Standalone Isolated CLI Architecture**: Stargazer no longer runs as an integration injected into `astro.config.mjs`. Run it via CLI: `npx stargazer init`, `npx stargazer [dev]`, `npx stargazer build`, and `npx stargazer new`. Importing the default export in `astro.config.*` now logs a migration warning instead of mutating user app routes.
+- **Clean `Canvas.astro` Contract**: Replaced `layouts`, `defaultLayout`, `layoutMap`, and `layoutProps` wrapping full-site `Layout.astro` files (which leaked navbars/footers) with `stargazer/Canvas.astro` (`canvas`, `canvases`, `defaultCanvas` in `stargazer.config.ts`).
+- **Native `.story.astro` Authoring**: Replaced v1 config-based `mode: 'files' | 'auto'` prop fuzzing with native `*.story.astro` / `*.stargazer.astro` files using `Story` and `Variant` from `astro-stargazer/components`, plus `export const stargazer = { ... }`.
+- **Requirements**: Raised minimum Node.js engine to `>= 20.0.0` and Astro peer range to `^5.0.0 || ^6.0.0 || ^7.0.0`.
+
+### 🚀 Added
+- **CLI Commands (`bin/stargazer.mjs`)**:
+  - `npx stargazer init` to scaffold `stargazer/Canvas.astro` and `stargazer.config.ts` with auto-detected global CSS imports.
+  - `npx stargazer [dev]` running an isolated `.stargazer/src` sandbox on port `4333`.
+  - `npx stargazer build [--out dist-stargazer] [--base /]` emitting 100% static HTML/CSS/JS workshop bundles.
+  - `npx stargazer new <Component.astro>` scaffolding typed `.story.astro` files using TypeScript AST prop analysis.
+- **TypeScript Compiler AST Analyzer (`src/core/ast-analyzer.ts`)**: Parses `interface Props`, `type Props`, intersections, inline `Astro.props as { ... }`, destructuring defaults, and Astro `HTMLAttributes` to auto-preview genuine zero-prop components and honestly surface **Requires a Story** props when stories are needed.
+- **Sandbox Isolation & Content Bridge (`src/core/config-loader.ts`)**: Bypasses user SSR adapters, `src/pages`, strict i18n/auth middleware, `output: 'server'`, and `trailingSlash: 'always'`, while bridging `src/content`, `src/content.config.*`, Astro `fonts`, `env`, and Vite plugins natively.
+- **Unified Pre-Paint + `postMessage` Variant Switching**: Instant `0ms` variant filtering across both dev server and static builds (`Variant.astro`, `controls.js`, `wrapper-generator.ts`).
+- **Project-Local Astro & Vite Resolution**: Dynamically resolves `astro` and `vite` from the host project root (`loadProjectModule`) to avoid dual-version and native Sharp conflicts.
+
+### 🗑️ Removed
+- Removed heuristic prop fuzzer (`src/inference/`), DOM overlay suppressor, wildcard `'*'` `postMessage` resize calls, edge middleware/helpers exports (`astro-stargazer/middleware`, `astro-stargazer/helpers`), and v1 preview frame routes.
+
+### ✅ Verification
+- Unit tests (`vitest`): 5 test files, 24 tests passing (`ast-analyzer`, `story-scanner`, `config-loader`, `wrapper-generator`, `cli-scaffold`).
+- Process-isolated Playwright E2E suite: verified across 4 synthetic fixtures (minimal dev + static HTTP build, class dark-mode canvas, Content Collections + `ImageMetadata` + named slots + Needs Story, and hostile SSR + 302 middleware + `trailingSlash: 'always'`) and isolated temporary copies of 4 production Astro 7 sites (`kvbe-astro` including 108-page static build, `flamingo-experiences`, `tiagocoutinho.com`, and `x078.com`).
+
+---
+
+## [1.7.0] - 2026-11-27
+
+### Added
+- **Astro 7.4+ Fonts API Support**: Automatically reads `astroConfig.fonts` (`cssVariable` entries) and injects `<Font cssVariable="..." />` into generated fallback wrappers and layout-less previews.
+- **Multi-Layout Auto-Detection**: When `src/layouts/` contains multiple layouts and `defaultLayout` is not set, Stargazer automatically prefers `Layout`, `BaseLayout`, or `MainLayout`.
+- **Isolated `layoutProps` Config**: Added `layoutProps` to `StargazerConfig` so component-level preview props never collide with `<Layout>` props.
+- **Default Head-Component Exclusions**: Excluded `src/components/seo` and `src/components/analytics` from default auto-scans (still configurable via `config.components`).
+
+### Fixed
+- **Security Hardening**: Scoped wrapper `postMessage` resize events strictly to `window.location.origin` (removing `'*'` wildcard), alongside XSS sanitization in category/index routes, `postMessage` origin verification in controls, and override prop handling.
+
+---
+
 ## [1.6.0] - 2026-08-20
 
 ### 🚀 Added
@@ -104,8 +145,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Performance improvements for preview rendering.
 
 ---
-
-## [0.1.0] - 2026-03-24
-
-### 🚀 Added
-- Initial public release of `astro-stargazer` component explorer for Astro.

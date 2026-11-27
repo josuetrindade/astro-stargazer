@@ -1,33 +1,32 @@
 {
   "name": "astro-stargazer",
-  "version": "1.6.0",
-  "description": "Preview your Astro components in isolation with viewport simulation, zoom controls and dark mode toggle. Zero-config, dev-only, lightweight.",
+  "version": "2.0.0",
+  "description": "Native .astro component workshop — isolated CLI dev server, clean Canvas shell, native .story.astro stories, static builds, and zero-prop auto-discovery.",
   "type": "module",
-  "main": "./dist/integration.js",
-  "types": "./dist/types.d.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/integration.d.ts",
-      "import": "./dist/integration.js",
-      "default": "./dist/integration.js"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
-    "./helpers": {
-      "types": "./dist/helpers.d.ts",
-      "import": "./dist/helpers.js",
-      "default": "./dist/helpers.js"
-    },
-    "./middleware": {
-      "types": "./dist/helpers.d.ts",
-      "import": "./dist/helpers.js",
-      "default": "./dist/helpers.js"
+    "./components": {
+      "types": "./src/components/index.d.ts",
+      "import": "./src/components/index.js",
+      "default": "./src/components/index.js"
     }
   },
   "bin": {
-    "create-stargazer": "bin/create-stargazer.mjs"
+    "stargazer": "bin/stargazer.mjs",
+    "create-stargazer": "bin/stargazer.mjs"
   },
   "files": [
     "dist/**/*",
-    "src/**/*",
+    "src/components/**/*",
+    "src/routes/**/*",
+    "src/layouts/**/*",
+    "src/client/**/*",
     "bin/**/*",
     "README.md",
     "DOCUMENTATION.md",
@@ -35,16 +34,17 @@
   ],
   "scripts": {
     "build": "tsup",
+    "prepare": "npm run build",
     "dev": "tsup --watch",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "node tests/e2e/run-e2e.mjs"
   },
   "keywords": [
     "astro",
-    "astro-integration",
-    "component-preview",
-    "stargazer",
+    "component-workshop",
     "storybook-alternative",
+    "stargazer",
     "dev-tools",
     "design-system",
     "ui-components",
@@ -58,16 +58,18 @@
     "url": "git+https://github.com/webxtekstudio/astro-stargazer.git"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "typescript": "^5.9.3"
   },
   "peerDependencies": {
-    "astro": ">=4.9.0 || ^5.0.0 || ^6.0.0 || ^7.0.0"
+    "astro": "^5.0.0 || ^6.0.0 || ^7.0.0"
   },
   "devDependencies": {
     "@types/node": "^25.5.0",
-    "astro": "^7.2.3",
+    "astro": "^7.4.13",
     "tsup": "^8.5.1",
-    "typescript": "^5.7.0",
     "vitest": "^4.1.1"
   }
 }

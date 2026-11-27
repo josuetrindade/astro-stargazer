@@ -1,0 +1,107 @@
+---
+export const prerender = true;
+import Nav from './_Nav.astro';
+import { registry } from 'virtual:stargazer:registry';
+import type { ZeroPropComponent } from '../types.js';
+
+export function getStaticPaths() {
+  return registry.zeroProps.map((component) => ({
+    params: { slug: component.slug },
+    props: { component },
+  }));
+}
+
+interface Props {
+  component: ZeroPropComponent;
+}
+
+const { component } = Astro.props;
+const basePrefix = registry.basePath === '/' ? '' : registry.basePath;
+const homeHref = basePrefix || '/';
+const frameSrc = `${basePrefix}/frame/auto/${component.slug}`;
+const catObj = registry.categories.find((c) => c.name === component.category);
+const catLink = catObj ? `${basePrefix}/category/${catObj.slug}` : undefined;
+const navLinksList = registry.zeroProps.map((z) => `${basePrefix}/auto/${z.slug}`);
+const pageMeta = JSON.stringify({
+  darkMode: registry.config.darkMode,
+  navLinks: navLinksList,
+  locales: registry.locales || [],
+  defaultLocale: registry.defaultLocale || '',
+  isBuild: registry.isBuild,
+});
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{component.name} — Stargazer</title>
+  </head>
+  <body>
+    <Nav
+      homeHref={homeHref}
+      title={component.name}
+      catLink={catLink}
+      catLabel={component.category}
+      navLinks={registry.config.navLinks || []}
+      locales={registry.locales || []}
+      defaultLocale={registry.defaultLocale}
+      themeEnabled={registry.config.darkMode !== false}
+      filePath={component.filePath}
+      badge="AUTO"
+    >
+      <div class="sg-btn-group">
+        <button type="button" class="sg-btn sg-vp-btn active" id="sg-vp-full" data-sg-vp="full">FULL</button>
+        <button type="button" class="sg-btn sg-vp-btn" id="sg-vp-1440" data-sg-vp="1440">1440</button>
+        <button type="button" class="sg-btn sg-vp-btn" id="sg-vp-1024" data-sg-vp="1024">1024</button>
+        <button type="button" class="sg-btn sg-vp-btn" id="sg-vp-780" data-sg-vp="780">780</button>
+        <button type="button" class="sg-btn sg-vp-btn" id="sg-vp-390" data-sg-vp="390">390</button>
+      </div>
+
+      <div class="sg-btn-group sg-zoom-wrap" id="sg-zoom-group">
+        <button type="button" class="sg-btn sg-zoom-btn active" id="sg-zoom-100" data-sg-zoom="1">100%</button>
+        <button type="button" class="sg-btn sg-zoom-btn" id="sg-zoom-75" data-sg-zoom="0.75">75%</button>
+        <button type="button" class="sg-btn sg-zoom-btn" id="sg-zoom-50" data-sg-zoom="0.5">50%</button>
+      </div>
+
+      <button type="button" class="sg-btn sg-reveal-btn" id="sg-reveal-btn" data-sg-reveal hidden title="Force hidden/scroll-triggered elements visible">REVEAL</button>
+    </Nav>
+
+    <div class="sg-iframe-container">
+      <iframe
+        id="sg-frame"
+        src={frameSrc}
+        data-base-src={frameSrc}
+        data-frame-kind="auto"
+        data-frame-slug={component.slug}
+        data-base-prefix={basePrefix}
+        title={component.name}
+      ></iframe>
+      <div id="sg-diag-banner" class="sg-diag-banner" hidden>
+        <div class="sg-diag-row">
+          <span class="sg-diag-title">NO VISIBLE CONTENT AT INITIAL LOAD</span>
+          <div class="sg-diag-actions">
+            <button type="button" class="sg-btn active" data-sg-reveal>Force Reveal</button>
+            <button type="button" class="sg-btn" id="sg-diag-dismiss" aria-label="Dismiss">&times;</button>
+          </div>
+        </div>
+        <p class="sg-diag-reasons" id="sg-diag-reasons"></p>
+        <button
+          type="button"
+          class="sg-diag-cmd sg-cli-cmd"
+          data-cmd={`npx stargazer new ${component.filePath.replace(/^\.\//, '')}`}
+          title="Click to copy command"
+        >
+          Create dedicated story: npx stargazer new {component.filePath.replace(/^\.\//, '')}
+        </button>
+      </div>
+    </div>
+
+    <script type="application/json" id="sg-page-meta" set:html={pageMeta.replace(/</g, '\\u003c')} />
+    <script>
+      import '../client/controls.js';
+    </script>
+  </body>
+</html>

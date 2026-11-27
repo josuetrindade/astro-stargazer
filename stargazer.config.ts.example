@@ -1,79 +1,60 @@
-/**
- * astro-stargazer - Example Configuration
- *
- * Copy this file to your project root as `stargazer.config.ts`
- * and customize it for your components.
- */
+import { defineConfig } from 'astro-stargazer';
 
-import type { StargazerConfig } from 'astro-stargazer';
+export default defineConfig({
+  // Custom title shown in the Workshop index & header
+  title: 'My Design System',
 
-const config: StargazerConfig = {
-  // -- Mode -------------------------------------------------------
-  // 'files'   : list your components manually in this config file (recommended for control)
-  // 'auto'    : auto-discover all .astro files in src/ (zero config!)
-  mode: 'files',
+  // Clean HTML Canvas shell (auto-detects ./stargazer/Canvas.astro when omitted)
+  canvas: './stargazer/Canvas.astro',
 
-  // Zero-config option: switch to 'auto' and remove the components list.
-  // Layouts, pages, and styles are excluded automatically.
-  // Optionally exclude more paths:
-  // exclude: ['src/partials'],
+  // Optional named canvases selectable via `export const stargazer = { canvas: 'editorial' }`
+  // canvases: {
+  //   default: './stargazer/Canvas.astro',
+  //   editorial: './stargazer/EditorialCanvas.astro',
+  // },
+  // defaultCanvas: 'default',
 
-  // -- Global Defaults --------------------------------------------
-  // Props applied to ALL components (unless overridden per component).
-  defaults: {
-    lang: 'en',
-  },
+  // Directory scanned for zero-prop components & story suggestions
+  componentsDir: 'src/components',
 
-  // -- Layouts ----------------------------------------------------
-  defaultLayout: 'main',
-  layouts: {
-    main: './src/layouts/Layout.astro',
-    // blog: './src/layouts/BlogLayout.astro',
-  },
+  // Automatically preview components with zero required props (default: true)
+  autoZeroProp: true,
 
-  // -- Base Route -------------------------------------------------
-  // URL path where Stargazer is accessible (default: '/stargazer').
-  // base: '/stargazer',
+  // Optional explicit props injected into auto-discovered components (e.g. `{ lang: 'en' }`)
+  // defaultProps: { lang: 'en' },
 
-  // -- Dark Mode Toggle -------------------------------------------
-  // Set to false to disable the dark/light toggle.
+  // Opt-in locale & automatic RTL switcher in preview toolbars (hidden when omitted)
+  // locales: ['en', 'pt', 'ar'],
+
+  // Opt-in synthetic preview for simple primitive props (`string`, `number`, `boolean`)
+  // previewPrimitives: false,
+
+  // Relative path prefixes excluded from component auto-discovery
+  exclude: ['src/components/seo', 'src/components/analytics'],
+
+  // Optional custom globs when stories live outside src/ or stargazer/
+  // stories: ['src/**/*.story.astro'],
+
+  // Synchronize light/dark toggle inside preview iframes (set `false` to disable)
   darkMode: {
-    method: 'attribute',        // 'attribute' | 'class' | 'data-theme'
-    // attribute: 'color-scheme', // (default: 'color-scheme')
-    // target: 'html',
-    // dark: 'dark',
-    // light: 'light',
+    method: 'data-theme', // 'data-theme' | 'class' | 'attribute'
+    dark: 'dark',
+    light: 'light',
+    target: 'html',
   },
-  // Tailwind CSS:   darkMode: { method: 'class' }
-  // DaisyUI/Pico:   darkMode: { method: 'data-theme' }
-  // Custom attr:    darkMode: { method: 'attribute', attribute: 'data-color-mode' }
-  // Disable toggle: darkMode: false
 
-  // -- Components -------------------------------------------------
-  // Used when mode is 'files'. List every component you want to preview.
-  components: [
-    {
-      name: 'Hero',
-      path: './src/components/Hero.astro',
-      description: 'Main landing page hero section',  // optional
-      // layout: 'main',       // overrides defaultLayout
-      // category: 'Marketing', // auto-detected from folder if omitted
-      // props: { title: 'Hello' },
-    },
-    {
-      name: 'Footer',
-      path: './src/components/Footer.astro',
-    },
-    // Example with variants:
-    // {
-    //   name: 'Button',
-    //   path: './src/components/Button.astro',
-    //   variants: [
-    //     { name: 'Primary', props: { variant: 'primary' } },
-    //     { name: 'Secondary', props: { variant: 'secondary' } },
-    //   ],
-    // },
+  // Base URL path (default: '/')
+  base: '/',
+
+  // Static output directory for `npx stargazer build`
+  outDir: 'dist-stargazer',
+
+  // Isolated dev server port (default: 4333)
+  port: 4333,
+
+  // Brand link & extra header links inside the Workshop toolbar
+  logoHref: '/',
+  navLinks: [
+    // { label: 'App', href: 'http://localhost:4321' },
   ],
-};
-
-export default config;
+});

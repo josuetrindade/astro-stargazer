@@ -1,120 +1,155 @@
-export interface StargazerVariant {
-  /** Display name for this variant. */
-  name: string;
-  /** Props to pass to the component when rendering this variant. */
-  props?: Record<string, unknown>;
-}
-
-export interface StargazerComponent {
-  /** Display name for the component in the UI. */
-  name: string;
-  /** Path to the component file, relative to project root (e.g. `src/components/Button.astro`). */
-  path: string;
-  /** Optional description shown in the component card. */
-  description?: string;
-  /** Layout key to use (must match a key in `layouts`). */
-  layout?: string;
-  /** Default props to pass to the component. */
-  props?: Record<string, unknown>;
-  /** Multiple prop scenarios to render as separate preview entries. */
-  variants?: StargazerVariant[];
-  /** Category label for grouping. Defaults to the folder name. */
-  category?: string;
-}
-
-export interface StargazerNavLink {
-  /** Display label for the link. */
-  label: string;
-  /** URL the link navigates to. */
-  href: string;
-  /** Optional: open in new tab. */
-  target?: '_blank' | '_self';
-  /** Optional: highlight this link with accent styling to make it stand out. */
-  highlight?: boolean;
-}
-
-export interface StargazerConfig {
-  mode?: 'files' | 'auto';
-  /** Glob patterns to exclude from auto-discovery (relative to project root). */
-  exclude?: string[];
-  /** Default props shared across all components. */
-  defaults?: Record<string, unknown>;
-  /** Default layout key to use when no `layout` is specified on a component. */
-  defaultLayout?: string;
-  /** @deprecated Use `layouts` instead. */
-  layoutMap?: Record<string, string>;
-  /**
-   * Named layouts available for component previews.
-   * Keys are used as layout identifiers; values are paths relative to project root.
-   * @example `{ main: '/src/layouts/MainLayout.astro' }`
-   */
-  layouts?: Record<string, string>;
-  /** Component list — used when `mode` is `files` or `single`. */
-  components?: StargazerComponent[];
-  /** Directory to scan for components (default: `./src`). Only used in `auto` mode. */
-  scanDir?: string;
-  /** Automatically discover usages across pages to create real-world preview variants. Default: true. */
-  inferUsages?: boolean;
-  /** Automatically provide type-safe fallback values for required props to prevent .map() crashes. Default: true. */
-  inferProps?: boolean;
-  /** URL base path for the Stargazer UI (default: `/stargazer`). */
-  base?: string;
-  /** Set to `true` to include Stargazer routes in production builds. Default: `false` (dev-only). */
-  buildable?: boolean;
-  /**
-   * Global CSS files to include in all previews (e.g. `['/src/styles/global.css']`).
-   * If omitted, Stargazer automatically discovers CSS files in standard folders (`src/css`, `src/styles`, `src`).
-   */
-  globalCss?: string[];
-  /** Dark mode integration. Set to `false` to disable. */
-  darkMode?: false | DarkModeConfig;
-  /**
-   * Custom navigation links shown at the end of the top navbar.
-   * @example `[{ label: 'Home', href: '/' }, { label: 'Docs', href: '/docs' }]`
-   */
-  navLinks?: StargazerNavLink[];
-  /**
-   * Override the URL the logo links to. Defaults to the stargazer base path.
-   * @example `'/'` to link back to the main site home.
-   */
-  logoHref?: string;
-}
+export type CanvasLayoutMode = 'padded' | 'fullscreen' | 'centered';
 
 export interface DarkModeConfig {
-  /** How to apply the theme to the host document. Default: `attribute`. */
   method?: 'attribute' | 'class' | 'data-theme';
-  /** Attribute name when `method` is `attribute`. Default: `color-scheme`. */
   attribute?: string;
-  /** CSS selector for the target element. Default: `:root`. */
   target?: string;
-  /** Value applied for dark mode. Default: `dark`. */
   dark?: string;
-  /** Value applied for light mode. Default: `light`. */
   light?: string;
 }
 
-export interface ResolvedComponent {
-  slug: string;
-  name: string;
-  description?: string;
-  componentPath: string;
-  layoutPath?: string;
-  layoutKey?: string;
-  props: Record<string, unknown>;
-  category: string;
-  variantName?: string;
+export interface NavLink {
+  label: string;
+  href: string;
+  target?: '_blank' | '_self';
+  highlight?: boolean;
 }
 
-/**
- * Type helper for `stargazer.config.ts` — provides full autocomplete with no runtime cost.
- *
- * @example
- * ```ts
- * // stargazer.config.ts
- * import { defineConfig } from 'astro-stargazer';
- * export default defineConfig({ mode: 'auto', base: '/stargazer' });
- * ```
- */
+export interface LocaleOption {
+  code: string;
+  label?: string;
+  dir?: 'ltr' | 'rtl';
+}
+
+export interface LocalesConfig {
+  list: Array<string | LocaleOption>;
+  default?: string;
+  prop?: string;
+}
+
+export interface NormalizedLocale {
+  code: string;
+  label: string;
+  dir: 'ltr' | 'rtl';
+}
+
+export interface StargazerConfig {
+  /** Custom globs to search for *.story.astro / *.stargazer.astro files */
+  stories?: string[];
+  /** Directory scanned for zero-prop components when autoZeroProp is enabled */
+  componentsDir?: string;
+  /** Automatically preview components with zero required props (default: true) */
+  autoZeroProp?: boolean;
+  /** Explicit default props injected when auto-previewing matching components (e.g. `{ lang: 'en' }`) */
+  defaultProps?: Record<string, unknown>;
+  /** Opt-in locale switcher & RTL preview configuration */
+  locales?: Array<string | LocaleOption> | LocalesConfig;
+  /** Opt-in safe synthetic primitive props for components requiring only simple primitives */
+  previewPrimitives?: boolean;
+  /** Relative path prefixes or patterns to exclude from component auto-discovery */
+  exclude?: string[];
+  /** Path to default clean Canvas layout wrapper (auto-detects ./stargazer/Canvas.astro) */
+  canvas?: string;
+  /** Named Canvas wrappers selectable per-story */
+  canvases?: Record<string, string>;
+  /** Key from `canvases` used as default */
+  defaultCanvas?: string;
+  /** URL base path for Stargazer UI (default: '/stargazer' in dev, '/' in static build) */
+  base?: string;
+  /** Output directory for `npx stargazer build` (default: 'dist-stargazer') */
+  outDir?: string;
+  /** Default dev server port (default: 4333) */
+  port?: number;
+  /** Dark mode toggle synchronization inside preview iframes */
+  darkMode?: DarkModeConfig | false;
+  /** Custom title displayed in the Observatory */
+  title?: string;
+  /** Link target when clicking the Stargazer brand mark */
+  logoHref?: string;
+  /** Extra top-bar navigation links */
+  navLinks?: NavLink[];
+}
+
+export interface StoryMeta {
+  title?: string;
+  description?: string;
+  category?: string;
+  canvas?: string;
+  bodyClass?: string;
+  layout?: CanvasLayoutMode;
+  order?: number;
+}
+
+export interface DiscoveredStory {
+  kind: 'story';
+  slug: string;
+  name: string;
+  title: string;
+  description?: string;
+  category: string;
+  filePath: string; // e.g. 'src/components/ui/Button.story.astro'
+  canvasKey?: string;
+  canvasPath?: string;
+  bodyClass?: string;
+  layout: CanvasLayoutMode;
+  order: number;
+  variants: string[];
+}
+
+export interface ZeroPropComponent {
+  kind: 'auto';
+  slug: string;
+  name: string;
+  category: string;
+  filePath: string; // e.g. 'src/components/Banner.astro'
+  defaultProps?: Record<string, unknown>;
+  acceptsLocaleProp?: boolean;
+  syntheticProps?: boolean;
+  canvasKey?: string;
+  canvasPath?: string;
+}
+
+export interface RequiredPropInfo {
+  name: string;
+  type: string;
+}
+
+export interface NeedsStoryComponent {
+  kind: 'needs-story';
+  slug: string;
+  name: string;
+  category: string;
+  filePath: string;
+  requiredProps: RequiredPropInfo[];
+  reason?: string;
+}
+
+export interface CategorySummary {
+  slug: string;
+  name: string;
+  storyCount: number;
+  autoCount: number;
+  totalPreviewable: number;
+}
+
+export interface StargazerRegistry {
+  version: string;
+  projectTitle: string;
+  basePath: string;
+  isBuild: boolean;
+  hasUserCanvas: boolean;
+  canvases: Record<string, string>;
+  defaultCanvas: string;
+  locales: NormalizedLocale[];
+  defaultLocale?: string;
+  localeProp: string;
+  config: StargazerConfig;
+  stories: DiscoveredStory[];
+  zeroProps: ZeroPropComponent[];
+  needsStory: NeedsStoryComponent[];
+  categories: CategorySummary[];
+}
+
 export function defineConfig(config: StargazerConfig): StargazerConfig {
   return config;
 }

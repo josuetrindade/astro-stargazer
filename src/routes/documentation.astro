@@ -1,49 +1,56 @@
 ---
-export const prerender = false;
-
+export const prerender = true;
 import Nav from './_Nav.astro';
-import { DOCS_URL } from '../config';
+import { registry } from 'virtual:stargazer:registry';
 
-const configRes = await fetch(new URL('/__stargazer/registry.json', Astro.url));
-const data = await configRes.json();
-const basePath: string = data.config?.base || '/stargazer';
-const navLinksConfig = Array.isArray(data.config?.navLinks) ? data.config.navLinks : [];
+const basePrefix = registry.basePath === '/' ? '' : registry.basePath;
+const homeHref = basePrefix || '/';
 ---
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>Stargazer — Documentation</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'><path d='M12 3C12 7.97056 16.0294 12 21 12C16.0294 12 12 16.0294 12 21C12 16.0294 7.97056 12 3 12C5.6655 12 8.06036 10.8412 9.70832 9' stroke='%23DDF160' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; overflow: hidden; }
-
-    #docs-frame {
-      position: fixed;
-      top: var(--sg-nav-height, 52px);
-      left: 0;
-      right: 0;
-      width: 100%;
-      height: calc(100vh - var(--sg-nav-height, 52px));
-      border: none;
-      display: block;
-      background: #08081a;
-    }
-  </style>
-</head>
-<body class="__sg-page">
-  <Nav basePath={basePath} title="Documentation" navLinks={navLinksConfig} themeEnabled={false} />
-
-  <iframe
-    id="docs-frame"
-    src={DOCS_URL}
-    title="Stargazer Documentation"
-    loading="eager"
-    allow="clipboard-write"
-  ></iframe>
-</body>
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Stargazer v2 — Quick Reference</title>
+    <style>
+      .sg-docs {
+        margin: calc(var(--sg-nav-height, 54px) + 28px) auto 60px;
+        max-width: 820px;
+        padding: 0 24px;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 13px;
+        line-height: 1.7;
+        overflow-y: auto;
+        height: calc(100vh - var(--sg-nav-height, 54px) - 28px);
+      }
+      .sg-docs h1 { font-family: "Orbitron", sans-serif; color: var(--sg-nav-accent); font-size: 20px; margin-bottom: 12px; }
+      .sg-docs h2 { font-size: 14px; color: var(--sg-nav-accent); margin: 22px 0 8px; }
+      .sg-docs pre { background: rgba(0, 0, 0, 0.3); border: 1px solid var(--sg-nav-border); padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 12px; }
+      html, body { overflow: auto; }
+    </style>
+  </head>
+  <body>
+    <Nav homeHref={homeHref} title="Quick Reference" themeEnabled={false} navLinks={registry.config.navLinks || []} />
+    <main class="sg-docs">
+      <h1>Astro Stargazer v2.0</h1>
+      <p>Isolated component workshop for Astro. Runs separately from your app server, middleware, and production bundle.</p>
+      <h2>CLI Commands</h2>
+      <pre>npx stargazer init              # Create stargazer/Canvas.astro & stargazer.config.ts
+npx stargazer                   # Start isolated dev workshop (http://127.0.0.1:4333/)
+npx stargazer build --base /    # Build static workshop into dist-stargazer/
+npx stargazer new src/components/Card.astro</pre>
+      <h2>Native .story.astro Format</h2>
+      <pre>{`---
+import { Story, Variant } from 'astro-stargazer/components';
+import Card from './Card.astro';
+export const stargazer = { title: 'UI / Card', bodyClass: 'page-card' };
+---
+<Story>
+  <Variant name="Default"><Card title="Hello" /></Variant>
+  <Variant name="Compact"><Card title="Hello" compact /></Variant>
+</Story>`}</pre>
+    </main>
+  </body>
 </html>

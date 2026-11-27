@@ -1,0 +1,18 @@
+---
+export interface Props {
+  name: string;
+  description?: string;
+}
+
+const { name, description } = Astro.props;
+---
+
+<section class="sg-variant" data-sg-variant={name}>
+  <header class="sg-variant-header">
+    <span class="sg-variant-badge">{name}</span>
+    {description && <span class="sg-variant-desc">{description}</span>}
+  </header>
+  <div class="sg-variant-body">
+    <slot />
+  </div>
+</section>

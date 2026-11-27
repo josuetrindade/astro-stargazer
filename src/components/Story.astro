@@ -1,0 +1,74 @@
+---
+export interface Props {
+  layout?: 'padded' | 'fullscreen' | 'centered';
+  class?: string;
+}
+
+const { layout = 'padded', class: className = '' } = Astro.props;
+---
+
+<div class:list={['sg-story', `sg-story--${layout}`, className]} data-sg-story>
+  <slot />
+</div>
+
+<style is:global>
+  .sg-story {
+    width: 100%;
+    min-height: 100vh;
+  }
+  .sg-story--padded {
+    padding: 2rem;
+  }
+  .sg-story--fullscreen {
+    padding: 0;
+  }
+  .sg-story--centered {
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+  }
+  .sg-variant + .sg-variant {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px dashed rgba(128, 128, 160, 0.25);
+  }
+  .sg-variant-header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  .sg-variant-badge {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: rgba(221, 241, 96, 0.14);
+    border: 1px solid rgba(221, 241, 96, 0.35);
+    color: #ddf160;
+  }
+  html[data-theme="light"] .sg-variant-badge {
+    background: rgba(138, 150, 0, 0.1);
+    border-color: rgba(138, 150, 0, 0.35);
+    color: #5c6600;
+  }
+  .sg-variant-desc {
+    font-size: 12px;
+    opacity: 0.65;
+  }
+  html[data-sg-single-variant] .sg-variant-header {
+    display: none !important;
+  }
+  html[data-sg-single-variant] .sg-variant + .sg-variant {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+  .sg-variant[hidden] {
+    display: none !important;
+  }
+</style>
